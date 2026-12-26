@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuckbar: tuck menu bar icons behind an arrow</title>
+<meta name="description" content="A small open source Mac app that hides menu bar icons behind an arrow and drops them down in a strip when you need them.">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://liangzr.github.io/Tuckbar/">
+<link rel="icon" type="image/png" href="icon.png">
+<meta property="og:title" content="Tuckbar">
+<meta property="og:description" content="Tuck menu bar icons behind an arrow. Open source for macOS 26.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://liangzr.github.io/Tuckbar/">
+<meta property="og:image" content="https://liangzr.github.io/Tuckbar/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  --red: #eb3b3b;
+  --tangerine: #ff9a5a;
+  --amber: #ffb14a;
+  --ink: #3a0d12;
+  --soft: #7b4a4c;
+  --edge: clamp(20px, 4.5vw, 72px);
+  --spring: cubic-bezier(.3, 1.35, .5, 1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: #fff; color: var(--ink); overflow-x: hidden;
+  font: 400 18px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: .08em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 8px; }
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: clamp(34px, 5vw, 68px); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; text-wrap: balance; }
+h3 { font-size: 22px; line-height: 1.25; letter-spacing: -.015em; font-weight: 700; }
+.glyph { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.defs { position: absolute; width: 0; height: 0; }
+
+/* The first screen is the app icon at page size: a bar, its arrow, a strip tucked under it. */
+.hero { background: linear-gradient(165deg, var(--tangerine) 25%, var(--red) 135%); min-height: 100svh; display: flex; flex-direction: column; }
+.slab { position: relative; z-index: 2; background: #fff; padding: 0 var(--edge) clamp(22px, 3.4vw, 52px); box-shadow: 0 14px 40px rgb(90 15 10 / .38); }
+.menu { display: flex; align-items: center; gap: clamp(16px, 2.2vw, 32px); height: 56px; font-size: 15px; font-weight: 500; }
+.menu a { text-decoration: none; padding: 6px 0; }
+.menu a:hover { color: #c4262b; }
+.menu time { margin-left: auto; font-variant-numeric: tabular-nums; }
+.word { display: block; position: relative; margin-top: clamp(36px, 9vh, 120px); }
+.word svg { display: block; width: 100%; height: auto; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 31; stroke-linecap: round; stroke-linejoin: round; }
+.arrow { position: absolute; left: 47%; width: 11.2%; top: 34%; height: 66%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 22%; }
+.arrow:hover { background: rgb(235 59 59 / .1); }
+.arrow:active { background: rgb(235 59 59 / .2); }
+#chevron { stroke: var(--red); transform-box: fill-box; transform-origin: center; transition: transform .32s var(--spring); }
+.open #chevron { transform: translateX(6px) rotate(-90deg) scale(.76); }
+
+.under { position: relative; flex: 1; display: grid; grid-template-columns: 58fr 42fr; column-gap: 6vw; padding: 0 var(--edge) 64px; }
+.strip { justify-self: end; align-self: start; display: flex; gap: clamp(2px, .8vw, 12px); padding: 34px clamp(12px, 1.8vw, 28px) clamp(12px, 1.6vw, 24px);
+  margin-top: -14px; background: #fff; border-radius: 0 0 clamp(22px, 3vw, 42px) clamp(22px, 3vw, 42px); font-size: clamp(30px, 4.2vw, 62px);
+  box-shadow: 0 18px 44px rgb(90 15 10 / .34); transform: translateY(-112%); visibility: hidden; transition: transform .16s ease-in, visibility 0s .16s; }
+.open .strip { transform: none; visibility: visible; transition: transform .42s var(--spring); }
+.strip span { padding: .2em; border-radius: 50%; }
+.strip span:hover { background: var(--ink); color: #fff; }
+.pitch { align-self: end; padding-top: 56px; }
+.pitch h1 { font-size: clamp(28px, 3vw, 46px); line-height: 1.1; letter-spacing: -.03em; font-weight: 750; text-wrap: balance; }
+.get { display: inline-flex; align-items: center; min-height: 56px; margin-top: 28px; padding: 0 28px; border-radius: 28px; background: #fff; color: var(--ink); font-weight: 700; text-decoration: none; box-shadow: 0 8px 22px rgb(90 15 10 / .28); }
+.get:hover { background: var(--ink); color: #fff; }
+.pitch small { display: block; margin-top: 16px; font-size: 16px; }
+
+/* Try it */
+.try { background: var(--ink); color: #fff; padding: clamp(80px, 11vw, 168px) var(--edge); }
+.try :focus-visible { outline-color: var(--amber); }
+.try .lead { max-width: 34em; margin-top: 22px; color: #f3d6d2; }
+.try .lead[role] { min-height: 1.6em; }
+.state { margin-top: 60px; }
+.state p { font-weight: 600; margin-bottom: 14px; }
+.bar { position: relative; display: flex; align-items: center; justify-content: flex-end; height: 72px; padding: 0 14px; border-radius: 20px; background: #fff; color: var(--ink); font-size: 26px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.bar > * { flex: none; }
+.item { display: grid; place-items: center; height: 52px; width: 54px; padding: 0; border: 0; border-radius: 26px; background: none; color: inherit; font: inherit; }
+button.item { cursor: grab; }
+button.item:hover { background: rgb(58 13 18 / .1); }
+.item.arrowhead { color: var(--red); }
+.item.arrowhead .glyph { stroke-width: 3.4; }
+.item.held { cursor: grabbing; z-index: 3; background: var(--amber); }
+.divider { width: 4px; height: 40px; margin: 0 8px; border-radius: 2px; background: var(--red); }
+.clock { font-size: 17px; font-weight: 600; padding: 0 10px 0 12px; font-variant-numeric: tabular-nums; }
+.drop { position: relative; height: 70px; }
+.dropped { position: absolute; top: 8px; right: 0; display: flex; min-width: 62px; height: 60px; padding: 4px 10px; border-radius: 20px; background: #fff; color: var(--ink); font-size: 26px; }
+.dropped:empty { display: none; }
+
+/* Facts */
+.facts { padding: clamp(80px, 11vw, 168px) var(--edge); display: grid; grid-template-columns: 5fr 7fr; gap: 48px 6vw; }
+.facts h2 { position: sticky; top: 48px; align-self: start; }
+.facts dl { margin: 0; }
+.facts dt { font-size: clamp(22px, 2.1vw, 30px); line-height: 1.2; letter-spacing: -.02em; font-weight: 700; }
+.facts dd { margin: 10px 0 52px; max-width: 36em; color: var(--soft); }
+.facts dd:last-child { margin-bottom: 0; }
+
+/* Install */
+.install { background: var(--amber); padding: clamp(80px, 11vw, 168px) var(--edge) 48px; }
+.install .app { display: block; margin: 0 0 24px -16px; }
+.install ol { list-style: none; counter-reset: step; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 4vw; }
+.install li { counter-increment: step; }
+.install li::before { content: counter(step); display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 20px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 24px; font-weight: 700; }
+.install li p { margin-top: 8px; }
+.install .get { margin-top: 56px; background: var(--ink); color: #fff; box-shadow: none; }
+.install .get:hover { background: #fff; color: var(--ink); }
+.install .src { margin-top: 20px; }
+footer { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: clamp(80px, 11vw, 150px); font-size: 16px; }
+footer p { margin-right: auto; }
+
+@media (max-width: 760px) {
+  body { font-size: 17px; }
+  .menu .opt { display: none; }
+  .under { grid-template-columns: 1fr; }
+  .strip { justify-self: start; }
+  .facts, .install ol { grid-template-columns: 1fr; }
+  .facts h2 { position: static; }
+  .bar { height: 60px; padding: 0 6px; font-size: 20px; border-radius: 16px; }
+  .item { width: 34px; height: 44px; }
+  .divider { margin: 0 4px; height: 32px; }
+  .bar .clock { display: none; }
+  .dropped { font-size: 20px; height: 52px; border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, .open .strip { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true">
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18a4.2 4.2 0 0 1-.4-8.4 5.8 5.8 0 0 1 11.2 1.2A3.7 3.7 0 0 1 17.5 18z"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path d="M13.5 3 5.5 13.5h6L10.5 21l8-10.5h-6z"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24"><path d="M3.5 8h4L9.2 5.5h5.6L16.5 8h4v11h-17z"/><circle cx="12" cy="13.2" r="3.3"/></symbol>
+  <symbol id="music" viewBox="0 0 24 24"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="wifi" viewBox="0 0 24 24"><path d="M3.5 10a12.5 12.5 0 0 1 17 0M7 14a7.5 7.5 0 0 1 10 0"/><path d="M12 18.2v.01" stroke-width="3"/></symbol>
+  <symbol id="battery" viewBox="0 0 24 24"><rect x="2.5" y="7.5" width="16.5" height="9.5" rx="3"/><path d="M22 11v2.5"/><path d="M6.2 12.250h5.5" stroke-width="4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M14.5 6.5 9 12l5.5 5.5"/></symbol>
+</svg>
+
+<header class="hero" id="hero">
+  <div class="slab">
+    <nav class="menu" aria-label="Main">
+      <a class="opt" href="#try">Try it</a>
+      <a class="opt" href="#facts">How it behaves</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/liangzr/Tuckbar">GitHub</a>
+      <time id="now"></time>
+    </nav>
+    <div class="word">
+      <!-- Drawn with the stroke of the arrow, which doubles as the arm of the k. -->
+      <svg viewBox="-16 24 904 192" role="img" aria-label="Tuckbar">
+        <path d="M0 50H104M52 50V200"/>
+        <path d="M132 105V158A42 42 0 0 0 216 158V105"/>
+        <path d="M339 116A48 48 0 1 0 339 188"/>
+        <path d="M392 40V200"/>
+        <path id="chevron" d="M484 106 434 152.5 484 199"/>
+        <path d="M538 40V200"/><circle cx="586" cy="152" r="48"/>
+        <circle cx="726" cy="152" r="48"/><path d="M774 104V200"/>
+        <path d="M830 104V200M830 152A46 46 0 0 1 872 106"/>
+      </svg>
+      <button class="arrow" id="toggle" aria-expanded="false" aria-controls="strip" aria-label="Show hidden icons"></button>
+    </div>
+  </div>
+  <div class="under">
+    <div class="strip" id="strip" aria-hidden="true">
+      <span><svg class="glyph"><use href="#clock"/></svg></span><span><svg class="glyph"><use href="#cloud"/></svg></span><span><svg class="glyph"><use href="#bolt"/></svg></span><span><svg class="glyph"><use href="#camera"/></svg></span><span><svg class="glyph"><use href="#music"/></svg></span>
+    </div>
+    <div class="pitch">
+      <h1>Tuck the menu bar icons you rarely need behind an arrow.</h1>
+      <a class="get" href="https://github.com/liangzr/Tuckbar/releases/latest/download/Tuckbar.zip">Download for Mac</a>
+      <small>Free and open source. Needs macOS 26 and Apple silicon.</small>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="try" id="try">
+    <h2>Drag it past the line and it’s tucked.</h2>
+    <p class="lead">On your Mac you hold ⌘ over the menu bar and drag. Here you can just drag, or focus an icon and press the left and right arrow keys.</p>
+    <div class="state">
+      <p>While you hold ⌘</p>
+      <div class="bar" id="editor"></div>
+    </div>
+    <div class="state">
+      <p>When you let go and click the arrow</p>
+      <div class="bar" id="result" aria-hidden="true"></div>
+      <div class="drop" aria-hidden="true"><div class="dropped" id="dropped"></div></div>
+    </div>
+    <p id="said" role="status" class="lead"></p>
+  </section>
+
+  <section class="facts" id="facts">
+    <h2>It stays where you put it.</h2>
+    <dl>
+      <dt>Your order survives</dt>
+      <dd>macOS and other apps shuffle menu bar icons all the time. Tuckbar remembers your layout and moves the fewest icons needed to restore it. It waits while you’re in full screen or have a menu open.</dd>
+      <dt>The strip looks like your menu bar</dt>
+      <dd>It borrows the menu bar’s own background, wallpaper tint included. Prefer glass? Switch it to Liquid Glass in the settings.</dd>
+      <dt>Hidden icons still work</dt>
+      <dd>Click one in the strip and its menu opens next to the arrow. When you’re done, the icon tucks itself away again.</dd>
+      <dt>New apps know where to go</dt>
+      <dd>Place the New Items tile in any row of the settings. Icons Tuckbar hasn’t seen before appear exactly there.</dd>
+      <dt>Quit, and everything comes back</dt>
+      <dd>Tuckbar hides icons by pushing them off screen. If it quits or crashes, the push is gone and every icon returns by itself.</dd>
+      <dt>Nothing leaves your Mac</dt>
+      <dd>Tuckbar makes no network connections. It needs Accessibility to move and click icons, and Screen Recording to draw them. The pictures stay in memory.</dd>
+      <dt>What it can’t do</dt>
+      <dd>macOS doesn’t let anyone hide the microphone and other privacy indicators, but you can choose where they stand. Multiple displays, notched displays and light menu bars haven’t been tested yet.</dd>
+    </dl>
+  </section>
+
+  <section class="install" id="install">
+    <img class="app" src="icon.png" width="168" height="168" alt="Tuckbar app icon">
+    <h2>Install it in a minute or two.</h2>
+    <ol>
+      <li><h3>Move it to Applications</h3><p>Unzip the download and drag Tuckbar into your Applications folder. Quit other menu bar managers first.</p></li>
+      <li><h3>Allow the first launch</h3><p>Tuckbar isn’t notarized by Apple, so macOS blocks it once. Open System Settings, then Privacy &amp; Security, and click Open Anyway.</p></li>
+      <li><h3>Grant two permissions</h3><p>Turn on Accessibility and Screen Recording when macOS asks. The arrow then appears in your menu bar.</p></li>
+    </ol>
+    <a class="get" href="https://github.com/liangzr/Tuckbar/releases/latest/download/Tuckbar.zip">Download for Mac</a>
+    <p class="src">Rather check it first? <a href="https://github.com/liangzr/Tuckbar#build-from-source">Build it from source</a>.</p>
+    <footer>
+      <p>Made by <a href="https://github.com/liangzr">Jory Liang</a>. Not affiliated with Bartender.</p>
+      <a href="https://github.com/liangzr/Tuckbar">Source code</a>
+      <a href="https://github.com/liangzr/Tuckbar/issues">Report a problem</a>
+      <a href="https://github.com/liangzr/Tuckbar/blob/main/LICENSE">MIT license</a>
+    </footer>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const now = $('now');
+const clockText = () => new Date().toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+now.textContent = clockText();
+setInterval(() => { now.textContent = clockText(); }, 10000);
+
+// The arrow in the wordmark
+const hero = $('hero'), toggle = $('toggle');
+function setOpen(open) {
+  hero.classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', open);
+  toggle.setAttribute('aria-label', open ? 'Hide icons' : 'Show hidden icons');
+}
+const intro = setTimeout(() => setOpen(true), 650);
+toggle.addEventListener('click', () => { clearTimeout(intro); setOpen(!hero.classList.contains('open')); });
+
+// The draggable menu bar, with the same rules as the app
+const names = { clock: 'Timer', cloud: 'Cloud', bolt: 'Shortcuts', camera: 'Camera', music: 'Music', sound: 'Sound', wifi: 'Wi-Fi', battery: 'Battery', arrow: 'Arrow' };
+const editor = $('editor'), still = matchMedia('(prefers-reduced-motion: reduce)');
+const glyph = id => `<svg class="glyph" aria-hidden="true"><use href="#${id}"/></svg>`;
+const divider = Object.assign(document.createElement('div'), { className: 'divider' });
+for (const id of ['clock', 'cloud', 'bolt', null, 'arrow', 'music', 'sound', 'wifi', 'battery']) {
+  if (!id) { editor.append(divider); continue; }
+  const item = document.createElement('button');
+  item.className = 'item' + (id === 'arrow' ? ' arrowhead' : '');
+  item.dataset.id = id;
+  item.innerHTML = glyph(id);
+  editor.append(item);
+}
+const clock = Object.assign(document.createElement('span'), { className: 'clock', textContent: '9:41 AM' });
+editor.append(clock);
+
+const isHidden = item => !!(item.compareDocumentPosition(divider) & Node.DOCUMENT_POSITION_FOLLOWING);
+function update() {
+  const cells = hidden => [...editor.querySelectorAll('.item')].filter(i => isHidden(i) === hidden)
+    .map(i => `<span class="${i.className.replace(' held', '')}">${glyph(i.dataset.id)}</span>`).join('');
+  $('result').innerHTML = cells(false) + '<span class="clock">9:41 AM</span>';
+  $('dropped').innerHTML = cells(true);
+  const arrow = $('result').querySelector('.arrowhead');
+  arrow.firstElementChild.style.transform = 'rotate(-90deg)';
+  $('dropped').style.right = `${Math.max(0, Math.min($('result').getBoundingClientRect().right - arrow.getBoundingClientRect().right,
+    $('result').offsetWidth - $('dropped').offsetWidth))}px`;
+  for (const i of editor.querySelectorAll('.item')) i.setAttribute('aria-label', `${names[i.dataset.id]}, ${isHidden(i) ? 'hidden' : 'shown'}`);
+}
+
+/** Reorders, letting everything but the held icon glide to its new place. */
+function reorder(change, held) {
+  const parts = [...editor.children], before = parts.map(p => p.offsetLeft);
+  change();
+  if (still.matches) return;
+  parts.forEach((part, i) => {
+    const shift = before[i] - part.offsetLeft;
+    if (shift && part !== held) part.animate([{ transform: `translateX(${shift}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+}
+
+function settle(item, arrowWasFirst) {
+  // Dropping right next to a leftmost arrow hides, as in the app.
+  if (arrowWasFirst && item.previousElementSibling === divider && item.nextElementSibling?.dataset.id === 'arrow') {
+    reorder(() => item.after(divider));
+  }
+  update();
+  $('said').textContent = item.dataset.id === 'arrow' ? 'The arrow can stand anywhere among the shown icons.'
+    : `${names[item.dataset.id]} is ${isHidden(item) ? 'tucked behind the arrow' : 'always in the menu bar'}.`;
+}
+const allowed = (item, next) => item.dataset.id !== 'arrow' || !next || !(next === divider || next.compareDocumentPosition(divider) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+editor.addEventListener('pointerdown', down => {
+  const item = down.target.closest('.item');
+  if (!item || down.button) return;
+  item.setPointerCapture(down.pointerId);
+  item.classList.add('held');
+  const grip = down.clientX - item.getBoundingClientRect().left;
+  const arrowWasFirst = divider.nextElementSibling?.dataset.id === 'arrow';
+  const left = () => editor.getBoundingClientRect().left + editor.clientLeft;
+  const move = event => {
+    const x = event.clientX - grip - left(), middle = x + item.offsetWidth / 2;
+    const others = [...editor.children].filter(p => p !== item);
+    const next = others.find(p => p === clock || middle < p.offsetLeft + p.offsetWidth / 2);
+    if (next !== item.nextElementSibling && allowed(item, next)) reorder(() => editor.insertBefore(item, next), item);
+    const limit = editor.clientWidth - item.offsetWidth;
+    item.style.transform = `translateX(${Math.max(0, Math.min(x, limit)) - item.offsetLeft}px)`;
+  };
+  const end = () => {
+    item.removeEventListener('pointermove', move);
+    const from = item.style.transform;
+    item.style.transform = '';
+    item.classList.remove('held');
+    if (from && !still.matches) item.animate([{ transform: from }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+    settle(item, arrowWasFirst);
+  };
+  item.addEventListener('pointermove', move);
+  item.addEventListener('lostpointercapture', end, { once: true });
+});
+editor.addEventListener('keydown', event => {
+  const item = event.target.closest('.item'), left = event.key === 'ArrowLeft';
+  if (!item || !(left || event.key === 'ArrowRight')) return;
+  event.preventDefault();
+  let next = left ? item.previousElementSibling : item.nextElementSibling?.nextElementSibling;
+  if (left ? !next : item.nextElementSibling === clock) return;
+  // The slot between the divider and a leftmost arrow hides, so step over it.
+  const arrow = editor.querySelector('.arrowhead');
+  if (item !== arrow && next === arrow && arrow.previousElementSibling === divider && !left) next = arrow.nextElementSibling;
+  if (item !== arrow && left && next === arrow && arrow.previousElementSibling === divider) next = divider;
+  if (!allowed(item, next)) return;
+  reorder(() => editor.insertBefore(item, next));
+  item.focus();
+  settle(item, false);
+});
+update();
+addEventListener('resize', update);
+</script>
+</body>
+</html>

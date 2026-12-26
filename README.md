@@ -10,6 +10,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-ff7a4d)](LICENSE)
 ![macOS 26+](https://img.shields.io/badge/macOS-26%2B-2b1512)
 
+**[Website, with a menu bar you can try](https://liangzr.github.io/Tuckbar/)**
+
 <img src="docs/demo.svg" width="840" alt="Animated illustration: clicking the arrow drops a strip with the hidden icons below the menu bar, and clicking it again tucks them away">
 </div>
 
