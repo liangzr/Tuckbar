@@ -1,28 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="t d">
 <title id="t">Tuckbar in use</title>
-<desc id="d">The pointer clicks the arrow in the menu bar, a strip with the hidden icons drops out below it, and a second click tucks it away.</desc>
+<desc id="d">A click on the arrow drops a strip with the hidden icons right below the menu bar. A click on one of them opens its menu next to the arrow, and the icon tucks itself away again afterwards.</desc>
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7A2B3F"/><stop offset=".55" stop-color="#D9483B"/><stop offset="1" stop-color="#FF9A5A"/></linearGradient>
-<filter id="s" x="-20%" y="-60%" width="140%" height="260%"><feDropShadow dy="6" stdDeviation="9" flood-opacity=".35"/></filter>
+<filter id="s" x="-20%" y="-60%" width="140%" height="260%"><feDropShadow dy="6" stdDeviation="9" flood-opacity=".32"/></filter>
 <clipPath id="c"><rect width="1200" height="300" rx="20"/></clipPath>
 </defs>
 <style>
 text{font:600 20px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#fff}
+.m text{font-weight:500;font-size:19px}
 .glyph{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.chev{fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;transform-origin:880px 29px;transform:rotate(-90deg);animation:chev 8s infinite}
-.strip{transform-origin:880px 58px;animation:strip 8s infinite}
-.hl{opacity:0}
-.h4{animation:h4 8s infinite}.h3{animation:h3 8s infinite}.h2{animation:h2 8s infinite}
-.press{opacity:0;animation:press 8s infinite}
-.ptr{transform:translate(728px,122px);animation:ptr 8s infinite cubic-bezier(.45,0,.2,1)}
-@keyframes ptr{0%,4%{transform:translate(1010px,215px)}16%,24%{transform:translate(880px,34px)}32%,36%{transform:translate(832px,122px)}40%,44%{transform:translate(780px,122px)}48%,60%{transform:translate(728px,122px)}70%,78%{transform:translate(880px,34px)}92%,100%{transform:translate(1010px,215px)}}
-@keyframes press{0%,17%{opacity:0}18%,20%{opacity:.28}22%,72%{opacity:0}73%,75%{opacity:.28}77%,100%{opacity:0}}
-@keyframes chev{0%,18%{transform:rotate(0)}19%,74%{transform:rotate(-90deg)}75%,100%{transform:rotate(0)}}
-@keyframes strip{0%,18.5%{opacity:0;transform:translateY(-10px) scale(.95,.9)}20%{opacity:1}21.5%{transform:translateY(1px) scale(1.004,1.01)}23%,74%{opacity:1;transform:none}75.5%,100%{opacity:0;transform:translateY(-10px) scale(.95,.9)}}
-@keyframes h4{0%,29%{opacity:0}31%,37%{opacity:.24}39%,100%{opacity:0}}
-@keyframes h3{0%,37%{opacity:0}39%,45%{opacity:.24}47%,100%{opacity:0}}
-@keyframes h2{0%,45%{opacity:0}47%,61%{opacity:.24}63%,100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.chev,.strip,.hl,.press,.ptr{animation:none}.h2{opacity:.24}}
+.chev{fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.strip{transform-origin:880px 68px}
+.left,.h0,.item,.m,.row,.press{opacity:0}
+.h1{opacity:.2}
+.strip,.left,.down,.h0,.h1,.item,.m,.row,.press,.ptr{animation-duration:8s;animation-iteration-count:infinite;animation-timing-function:linear}
+.strip{animation-name:strip}.left{animation-name:left}.down{animation-name:down}.h0{animation-name:h0}.h1{animation-name:h1}
+.item{animation-name:item}.m{animation-name:menu}.row{animation-name:row}.press{animation-name:press}
+.ptr{transform:translate(805px,100px);animation-name:ptr;animation-timing-function:cubic-bezier(.45,0,.2,1)}
+@keyframes strip{0%,17.5%{opacity:0;transform:translateY(-15.47px) scale(0.9500,0.9000)}17.75%{opacity:0.17;transform:translateY(-14.10px) scale(0.9544,0.9089)}18%{opacity:0.33;transform:translateY(-11.31px) scale(0.9634,0.9269)}18.25%{opacity:0.50;transform:translateY(-8.33px) scale(0.9731,0.9461)}18.5%{opacity:0.67;transform:translateY(-5.74px) scale(0.9814,0.9629)}18.75%{opacity:0.83;transform:translateY(-3.72px) scale(0.9880,0.9760)}19%{opacity:1.00;transform:translateY(-2.26px) scale(0.9927,0.9854)}19.25%{opacity:1.00;transform:translateY(-1.27px) scale(0.9959,0.9918)}19.5%{opacity:1.00;transform:translateY(-0.64px) scale(0.9979,0.9958)}19.75%{opacity:1.00;transform:translateY(-0.27px) scale(0.9991,0.9982)}20%{opacity:1.00;transform:translateY(-0.07px) scale(0.9998,0.9996)}20.25%{opacity:1.00;transform:translateY(0.03px) scale(1.0001,1.0002)}20.5%{opacity:1.00;transform:translateY(0.07px) scale(1.0002,1.0005)}20.75%{opacity:1.00;transform:translateY(0.08px) scale(1.0002,1.0005)}21%{opacity:1.00;transform:translateY(0.07px) scale(1.0002,1.0004)}21.25%{opacity:1.00;transform:translateY(0.05px) scale(1.0002,1.0003)}21.5%{opacity:1.00;transform:translateY(0.04px) scale(1.0001,1.0002)}21.75%{opacity:1.00;transform:translateY(0.03px) scale(1.0001,1.0002)}22%{opacity:1.00;transform:translateY(0.02px) scale(1.0001,1.0001)}22.25%{opacity:1.00;transform:translateY(0.01px) scale(1.0000,1.0001)}37.5%{opacity:1;transform:none}38.75%,100%{opacity:0;transform:translateY(-15.47px) scale(0.9500,0.9000)}}
+@keyframes left{0%,17.5%{opacity:1}17.625%,37.5%{opacity:0}37.625%,100%{opacity:1}}
+@keyframes down{0%,17.5%{opacity:0}17.625%,37.5%{opacity:1}37.625%,100%{opacity:0}}
+@keyframes press{0%,17.5%{opacity:0}17.625%,19.25%{opacity:0.22}19.375%,100%{opacity:0}}
+@keyframes h0{0%,28.5%{opacity:0}29.75%,31.875%{opacity:0.2}33.125%,100%{opacity:0}}
+@keyframes h1{0%,33.125%{opacity:0}34.375%,38.75%{opacity:0.2}40%,100%{opacity:0}}
+@keyframes item{0%,39%{opacity:0}39.125%,66.25%{opacity:1}66.375%,100%{opacity:0}}
+@keyframes menu{0%,39.5%{opacity:0}39.875%,63.5%{opacity:1}63.875%,100%{opacity:0}}
+@keyframes row{0%,50.625%{opacity:0}50.75%,62.5%{opacity:1}62.625%,100%{opacity:0}}
+@keyframes ptr{0%{transform:translate(1010px,225px)}5%{transform:translate(1010px,225px)}15%{transform:translate(880px,32px)}21.875%{transform:translate(880px,32px)}29.375%{transform:translate(855px,100px)}30.625%{transform:translate(855px,100px)}34.375%{transform:translate(805px,100px)}41.875%{transform:translate(805px,100px)}52.5%{transform:translate(905px,128px)}68.125%{transform:translate(905px,128px)}82.5%{transform:translate(1010px,225px)}100%{transform:translate(1010px,225px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <g clip-path="url(#c)">
 <rect width="1200" height="300" fill="url(#sky)"/>
@@ -30,19 +36,22 @@ text{font:600 20px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,s
 <rect width="1200" height="58" fill="#2B0F16" opacity=".38"/>
 <circle cx="42" cy="29" r="8" fill="#fff"/>
 <text x="74" y="36" style="font-weight:700">Finder</text><text x="160" y="36" style="font-weight:500">File</text><text x="216" y="36" style="font-weight:500">Edit</text><text x="274" y="36" style="font-weight:500">View</text>
-<rect class="press" x="857" y="11" width="46" height="36" rx="18" fill="#fff"/>
-<path class="chev" d="M884 21l-8 8 8 8"/>
+<rect class="press" x="859" y="6" width="42" height="46" rx="21" fill="#fff"/>
+<path class="chev left" d="M884 21l-8 8 8 8"/><path class="chev down" d="M872 25l8 8 8-8"/>
 <g class="glyph" transform="translate(936 31)"><path d="M-12-4a17 17 0 0 1 24 0M-7 1a10 10 0 0 1 14 0"/><circle cy="6" r="1.5" fill="#fff"/></g>
 <g class="glyph" transform="translate(992 29)"><rect x="-15" y="-8" width="27" height="16" rx="5"/><path d="M15.5-2v4"/><rect x="-11" y="-4" width="15" height="8" rx="2" fill="#fff" stroke="none"/></g>
 <text x="1036" y="36">Sat 9:41 AM</text>
-<g class="strip"><g filter="url(#s)"><rect x="592" y="88" width="272" height="56" rx="20" fill="#7B2F38"/></g>
-<rect x="592.5" y="88.5" width="271" height="55" rx="19.5" fill="none" stroke="#fff" stroke-opacity=".2"/>
-<g transform="translate(624 116)"><rect class="hl h0" x="-23" y="-18" width="46" height="36" rx="18" fill="#fff"/><g class="glyph"><circle r="8"/><path d="M0-4v4l3 2"/></g></g>
-<g transform="translate(676 116)"><rect class="hl h1" x="-23" y="-18" width="46" height="36" rx="18" fill="#fff"/><g class="glyph"><path d="M-7 5a4.5 4.5 0 0 1 0-9 6 6 0 0 1 11-1 5 5 0 0 1 3 10z"/></g></g>
-<g transform="translate(728 116)"><rect class="hl h2" x="-23" y="-18" width="46" height="36" rx="18" fill="#fff"/><g class="glyph"><path d="M2-9-6 2h5l-2 7 8-11h-5z"/></g></g>
-<g transform="translate(780 116)"><rect class="hl h3" x="-23" y="-18" width="46" height="36" rx="18" fill="#fff"/><g class="glyph"><path d="M-9-5h4l2-3h6l2 3h4V7H-9z"/><circle cy="1" r="3.5"/></g></g>
-<g transform="translate(832 116)"><rect class="hl h4" x="-23" y="-18" width="46" height="36" rx="18" fill="#fff"/><g class="glyph"><path d="M-4 6V-7l9-2V4"/><circle cx="-6.5" cy="6" r="2.5"/><circle cx="2.5" cy="4" r="2.5"/></g></g>
-</g>
+<g class="item" transform="translate(838 29)"><rect x="-23" y="-23" width="46" height="46" rx="23" fill="#fff" opacity=".22"/><g class="glyph"><path d="M-7 6a4.5 4.5 0 0 1 0-9 6 6 0 0 1 11-1 5 5 0 0 1 3 10z"/></g></g>
+<g class="m"><rect x="815" y="62" width="236" height="134" rx="20" fill="#6E2A36" stroke="#fff" stroke-opacity=".18" filter="url(#s)"/>
+<text x="838" y="96" opacity=".65">Everything is synced</text>
+<rect class="row" x="824" y="110" width="218" height="36" rx="11" fill="#EB3B3B"/><text x="838" y="134">Pause syncing</text><text x="838" y="172">Open folder</text></g>
+<g class="strip"><rect x="618" y="68" width="274" height="58" rx="21" fill="#7B2F38" filter="url(#s)"/>
+<rect x="618.5" y="68.5" width="273" height="57" rx="20.5" fill="none" stroke="#fff" stroke-opacity=".18"/>
+<g transform="translate(655 97)"><g class="glyph"><circle r="8"/><path d="M0-4v4l3 2"/></g></g>
+<g transform="translate(705 97)"><g class="glyph"><path d="M2-9-6 2h5l-2 7 8-11h-5z"/></g></g>
+<g transform="translate(755 97)"><g class="glyph"><path d="M-9-5h4l2-3h6l2 3h4V7H-9z"/><circle cy="1" r="3.5"/></g></g>
+<g transform="translate(805 97)"><rect class="h1" x="-23" y="-23" width="46" height="46" rx="23" fill="#fff"/><g class="glyph"><path d="M-7 6a4.5 4.5 0 0 1 0-9 6 6 0 0 1 11-1 5 5 0 0 1 3 10z"/></g></g>
+<g transform="translate(855 97)"><rect class="h0" x="-23" y="-23" width="46" height="46" rx="23" fill="#fff"/><g class="glyph"><path d="M-4 6V-7l9-2V4"/><circle cx="-6.5" cy="6" r="2.5"/><circle cx="2.5" cy="4" r="2.5"/></g></g></g>
 <g class="ptr"><path d="M0 0v25l6-5.5 4 9.5 4.5-2-4-9.2h8.5z" fill="#111" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></g>
 </g>
 </svg>

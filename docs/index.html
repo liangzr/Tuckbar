@@ -22,7 +22,7 @@
   --ink: #3a0d12;
   --soft: #7b4a4c;
   --edge: clamp(20px, 4.5vw, 72px);
-  --spring: cubic-bezier(.3, 1.35, .5, 1);
+  --drop: linear(0,0.089,0.269,0.461,0.629,0.76,0.854,0.918,0.958,0.982,0.996,1.002,1.005,1.005,1.004,1.003,1.002,1.002,1.001,1); /* the spring the app uses */
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -52,14 +52,14 @@ h3 { font-size: 22px; line-height: 1.25; letter-spacing: -.015em; font-weight: 7
 .arrow { position: absolute; left: 47%; width: 11.2%; top: 34%; height: 66%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 22%; }
 .arrow:hover { background: rgb(235 59 59 / .1); }
 .arrow:active { background: rgb(235 59 59 / .2); }
-#chevron { stroke: var(--red); transform-box: fill-box; transform-origin: center; transition: transform .32s var(--spring); }
+#chevron { stroke: var(--red); transform-box: fill-box; transform-origin: center; transition: transform .38s var(--drop); }
 .open #chevron { transform: translateX(6px) rotate(-90deg) scale(.76); }
 
 .under { position: relative; flex: 1; display: grid; grid-template-columns: 58fr 42fr; column-gap: 6vw; padding: 0 var(--edge) 64px; }
 .strip { justify-self: end; align-self: start; display: flex; gap: clamp(2px, .8vw, 12px); padding: 34px clamp(12px, 1.8vw, 28px) clamp(12px, 1.6vw, 24px);
   margin-top: -14px; background: #fff; border-radius: 0 0 clamp(22px, 3vw, 42px) clamp(22px, 3vw, 42px); font-size: clamp(30px, 4.2vw, 62px);
   box-shadow: 0 18px 44px rgb(90 15 10 / .34); transform: translateY(-112%); visibility: hidden; transition: transform .16s ease-in, visibility 0s .16s; }
-.open .strip { transform: none; visibility: visible; transition: transform .42s var(--spring); }
+.open .strip { transform: none; visibility: visible; transition: transform .38s var(--drop); }
 .strip span { padding: .2em; border-radius: 50%; }
 .strip span:hover { background: var(--ink); color: #fff; }
 .pitch { align-self: end; padding-top: 56px; }
@@ -73,21 +73,29 @@ h3 { font-size: 22px; line-height: 1.25; letter-spacing: -.015em; font-weight: 7
 .try :focus-visible { outline-color: var(--amber); }
 .try .lead { max-width: 34em; margin-top: 22px; color: #f3d6d2; }
 .try .lead[role] { min-height: 1.6em; }
-.state { margin-top: 60px; }
-.state p { font-weight: 600; margin-bottom: 14px; }
-.bar { position: relative; display: flex; align-items: center; justify-content: flex-end; height: 72px; padding: 0 14px; border-radius: 20px; background: #fff; color: var(--ink); font-size: 26px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.desk { position: relative; height: 340px; margin-top: 56px; border-radius: 26px; overflow: hidden; background: linear-gradient(155deg, #7a2b3f, #d9483b 55%, var(--tangerine)); }
+.bar { position: relative; display: flex; align-items: center; justify-content: flex-end; height: 60px; padding: 0 12px; background: rgb(43 15 22 / .42); font-size: 25px; user-select: none; -webkit-user-select: none; touch-action: none; }
 .bar > * { flex: none; }
-.item { display: grid; place-items: center; height: 52px; width: 54px; padding: 0; border: 0; border-radius: 26px; background: none; color: inherit; font: inherit; }
-button.item { cursor: grab; }
-button.item:hover { background: rgb(58 13 18 / .1); }
-.item.arrowhead { color: var(--red); }
-.item.arrowhead .glyph { stroke-width: 3.4; }
-.item.held { cursor: grabbing; z-index: 3; background: var(--amber); }
-.divider { width: 4px; height: 40px; margin: 0 8px; border-radius: 2px; background: var(--red); }
-.clock { font-size: 17px; font-weight: 600; padding: 0 10px 0 12px; font-variant-numeric: tabular-nums; }
-.drop { position: relative; height: 70px; }
-.dropped { position: absolute; top: 8px; right: 0; display: flex; min-width: 62px; height: 60px; padding: 4px 10px; border-radius: 20px; background: #fff; color: var(--ink); font-size: 26px; }
-.dropped:empty { display: none; }
+.app-name { margin-right: auto; padding-left: 12px; font-size: 17px; font-weight: 700; }
+.item { display: grid; place-items: center; height: 48px; width: 52px; padding: 0; border: 0; border-radius: 24px; background: none; color: inherit; font: inherit; cursor: grab; }
+.item:hover { background: rgb(255 255 255 / .14); }
+.item.held { cursor: grabbing; z-index: 3; background: rgb(255 255 255 / .28); }
+.arrowhead { width: 40px; }
+.arrowhead .glyph { stroke-width: 3.2; }
+.desk.dropped .arrowhead .glyph { transform: rotate(-90deg); }
+.divider { width: 3px; height: 30px; margin: 0 8px; border-radius: 2px; background: #fff; transform: rotate(18deg); }
+/* Hidden icons and the line only exist in the bar while you arrange, as in the app. */
+.desk:not(.arranging) .bar :is(.tucked, .divider) { display: none; }
+.clock { padding: 0 10px 0 12px; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.shelf { position: absolute; top: 70px; display: flex; height: 60px; padding: 0 12px; align-items: center; border-radius: 22px; background: #7b2f38; font-size: 25px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / .32), inset 0 0 0 1px rgb(255 255 255 / .18); opacity: 0; visibility: hidden; transform: translateY(-16px) scale(.95, .9); transform-origin: 100% 0;
+  transition: transform .1s ease-in, opacity .1s, visibility 0s .1s; }
+.dropped .shelf { opacity: 1; visibility: visible; transform: none; transition: transform .38s var(--drop), opacity .12s; }
+.shelf .item { cursor: pointer; }
+.sheet { position: absolute; top: 66px; width: 236px; padding: 16px 18px; border-radius: 20px; background: #6e2a36; box-shadow: 0 6px 18px rgb(0 0 0 / .32), inset 0 0 0 1px rgb(255 255 255 / .18); font-size: 17px; line-height: 1.4; }
+.sheet strong { display: block; }
+.command { min-height: 48px; margin-top: 24px; padding: 0 22px; border: 2px solid #fff; border-radius: 24px; background: none; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.command[aria-pressed=true] { background: #fff; color: var(--ink); }
 
 /* Facts */
 .facts { padding: clamp(80px, 11vw, 168px) var(--edge); display: grid; grid-template-columns: 5fr 7fr; gap: 48px 6vw; }
@@ -117,11 +125,12 @@ footer p { margin-right: auto; }
   .strip { justify-self: start; }
   .facts, .install ol { grid-template-columns: 1fr; }
   .facts h2 { position: static; }
-  .bar { height: 60px; padding: 0 6px; font-size: 20px; border-radius: 16px; }
+  .bar { padding: 0 4px; font-size: 20px; }
   .item { width: 34px; height: 44px; }
-  .divider { margin: 0 4px; height: 32px; }
+  .arrowhead { width: 30px; }
+  .divider { margin: 0 4px; }
   .bar .clock { display: none; }
-  .dropped { font-size: 20px; height: 52px; border-radius: 16px; }
+  .arranging .app-name { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -180,17 +189,14 @@ footer p { margin-right: auto; }
 
 <main>
   <section class="try" id="try">
-    <h2>Drag it past the line and it’s tucked.</h2>
-    <p class="lead">On your Mac you hold ⌘ over the menu bar and drag. Here you can just drag, or focus an icon and press the left and right arrow keys.</p>
-    <div class="state">
-      <p>While you hold ⌘</p>
-      <div class="bar" id="editor"></div>
+    <h2>Click the arrow. Drag icons past it.</h2>
+    <p class="lead">This menu bar behaves like yours will. Click the arrow and use an icon in the strip. Drag an icon to the left of the arrow to tuck it away. On your Mac you hold ⌘ to drag, which also reveals everything that’s hidden.</p>
+    <div class="desk" id="desk">
+      <div class="bar" id="editor"><span class="app-name">Finder</span></div>
+      <div class="shelf" id="shelf"></div>
+      <div class="sheet" id="sheet" hidden></div>
     </div>
-    <div class="state">
-      <p>When you let go and click the arrow</p>
-      <div class="bar" id="result" aria-hidden="true"></div>
-      <div class="drop" aria-hidden="true"><div class="dropped" id="dropped"></div></div>
-    </div>
+    <button class="command" id="command" aria-pressed="false">Hold ⌘</button>
     <p id="said" role="status" class="lead"></p>
   </section>
 
@@ -251,33 +257,75 @@ function setOpen(open) {
 const intro = setTimeout(() => setOpen(true), 650);
 toggle.addEventListener('click', () => { clearTimeout(intro); setOpen(!hero.classList.contains('open')); });
 
-// The draggable menu bar, with the same rules as the app
+// A menu bar with the same rules as the app
 const names = { clock: 'Timer', cloud: 'Cloud', bolt: 'Shortcuts', camera: 'Camera', music: 'Music', sound: 'Sound', wifi: 'Wi-Fi', battery: 'Battery', arrow: 'Arrow' };
-const editor = $('editor'), still = matchMedia('(prefers-reduced-motion: reduce)');
+const desk = $('desk'), editor = $('editor'), shelf = $('shelf'), sheet = $('sheet'), command = $('command');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
 const glyph = id => `<svg class="glyph" aria-hidden="true"><use href="#${id}"/></svg>`;
-const divider = Object.assign(document.createElement('div'), { className: 'divider' });
-for (const id of ['clock', 'cloud', 'bolt', null, 'arrow', 'music', 'sound', 'wifi', 'battery']) {
-  if (!id) { editor.append(divider); continue; }
+function makeItem(id) {
   const item = document.createElement('button');
   item.className = 'item' + (id === 'arrow' ? ' arrowhead' : '');
   item.dataset.id = id;
   item.innerHTML = glyph(id);
-  editor.append(item);
+  return item;
 }
+const divider = Object.assign(document.createElement('div'), { className: 'divider' });
+for (const id of ['clock', 'bolt', 'camera', 'cloud', null, 'arrow', 'music', 'sound', 'wifi', 'battery']) editor.append(id ? makeItem(id) : divider);
+const arrow = editor.querySelector('.arrowhead');
 const clock = Object.assign(document.createElement('span'), { className: 'clock', textContent: '9:41 AM' });
 editor.append(clock);
 
+const items = () => [...editor.querySelectorAll('.item')];
 const isHidden = item => !!(item.compareDocumentPosition(divider) & Node.DOCUMENT_POSITION_FOLLOWING);
+let borrowed = null, dragging = false, collapse = 0;
+const isDropped = () => desk.classList.contains('dropped');
+
 function update() {
-  const cells = hidden => [...editor.querySelectorAll('.item')].filter(i => isHidden(i) === hidden)
-    .map(i => `<span class="${i.className.replace(' held', '')}">${glyph(i.dataset.id)}</span>`).join('');
-  $('result').innerHTML = cells(false) + '<span class="clock">9:41 AM</span>';
-  $('dropped').innerHTML = cells(true);
-  const arrow = $('result').querySelector('.arrowhead');
-  arrow.firstElementChild.style.transform = 'rotate(-90deg)';
-  $('dropped').style.right = `${Math.max(0, Math.min($('result').getBoundingClientRect().right - arrow.getBoundingClientRect().right,
-    $('result').offsetWidth - $('dropped').offsetWidth))}px`;
-  for (const i of editor.querySelectorAll('.item')) i.setAttribute('aria-label', `${names[i.dataset.id]}, ${isHidden(i) ? 'hidden' : 'shown'}`);
+  for (const i of items()) {
+    i.classList.toggle('tucked', isHidden(i) && i !== borrowed);
+    i.setAttribute('aria-label', i === arrow ? (isDropped() ? 'Hide icons' : 'Show hidden icons') : `${names[i.dataset.id]}, ${isHidden(i) ? 'hidden' : 'shown'}`);
+  }
+  arrow.setAttribute('aria-expanded', isDropped());
+}
+function openShelf(open) {
+  open = open && items().some(isHidden);
+  if (open) {
+    shelf.replaceChildren(...items().filter(isHidden).map(i => {
+      const copy = makeItem(i.dataset.id);
+      copy.setAttribute('aria-label', names[i.dataset.id]);
+      return copy;
+    }));
+    const right = desk.clientWidth - arrow.offsetLeft - arrow.offsetWidth;
+    shelf.style.right = `${Math.max(8, Math.min(right, desk.clientWidth - shelf.offsetWidth - 8))}px`;
+  }
+  desk.classList.toggle('dropped', open);
+  update();
+}
+function arrange(on) {
+  clearTimeout(collapse);
+  if (on) { finish(); openShelf(false); }
+  desk.classList.toggle('arranging', on);
+  command.setAttribute('aria-pressed', on);
+}
+
+/** Like the app: the icon stands next to the arrow while its menu is open. */
+function use(id) {
+  const item = editor.querySelector(`[data-id=${id}]`);
+  openShelf(false);
+  borrowed = item;
+  item.home = item.nextSibling;
+  arrow.before(item);
+  item.classList.remove('tucked');
+  sheet.innerHTML = `<strong>${names[id]}</strong>Click anywhere and the icon tucks itself away again.`;
+  sheet.hidden = false;
+  sheet.style.left = `${Math.max(8, Math.min(item.offsetLeft, desk.clientWidth - sheet.offsetWidth - 8))}px`;
+}
+function finish() {
+  if (!borrowed) return;
+  borrowed.home.before(borrowed);
+  borrowed = null;
+  sheet.hidden = true;
+  update();
 }
 
 /** Reorders, letting everything but the held icon glide to its new place. */
@@ -287,65 +335,95 @@ function reorder(change, held) {
   if (still.matches) return;
   parts.forEach((part, i) => {
     const shift = before[i] - part.offsetLeft;
-    if (shift && part !== held) part.animate([{ transform: `translateX(${shift}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    if (shift && part !== held && part.offsetWidth) part.animate([{ transform: `translateX(${shift}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
   });
 }
-
+const allowed = (item, next) => item !== arrow || !(next === divider || next.compareDocumentPosition(divider) & Node.DOCUMENT_POSITION_FOLLOWING);
 function settle(item, arrowWasFirst) {
-  // Dropping right next to a leftmost arrow hides, as in the app.
-  if (arrowWasFirst && item.previousElementSibling === divider && item.nextElementSibling?.dataset.id === 'arrow') {
-    reorder(() => item.after(divider));
-  }
+  // Dropping directly left of a leftmost arrow hides, as in the app.
+  if (arrowWasFirst && item.previousElementSibling === divider && item.nextElementSibling === arrow) item.after(divider);
   update();
-  $('said').textContent = item.dataset.id === 'arrow' ? 'The arrow can stand anywhere among the shown icons.'
-    : `${names[item.dataset.id]} is ${isHidden(item) ? 'tucked behind the arrow' : 'always in the menu bar'}.`;
+  $('said').textContent = item === arrow ? 'The arrow can stand anywhere among the shown icons.'
+    : isHidden(item) ? `${names[item.dataset.id]} is tucked away. Click the arrow to see it.` : `${names[item.dataset.id]} stays in the menu bar.`;
 }
-const allowed = (item, next) => item.dataset.id !== 'arrow' || !next || !(next === divider || next.compareDocumentPosition(divider) & Node.DOCUMENT_POSITION_FOLLOWING);
+const arrowIsFirst = () => divider.nextElementSibling === arrow;
 
 editor.addEventListener('pointerdown', down => {
   const item = down.target.closest('.item');
-  if (!item || down.button) return;
+  if (!item || down.button || borrowed) return;
+  const start = down.clientX, grip = start - item.getBoundingClientRect().left;
+  const wasArranging = desk.classList.contains('arranging');
+  // The app reacts to the press, not to the release.
+  if (item === arrow && !wasArranging) openShelf(!isDropped());
   item.setPointerCapture(down.pointerId);
-  item.classList.add('held');
-  const grip = down.clientX - item.getBoundingClientRect().left;
-  const arrowWasFirst = divider.nextElementSibling?.dataset.id === 'arrow';
-  const left = () => editor.getBoundingClientRect().left + editor.clientLeft;
+  let first = false;
   const move = event => {
-    const x = event.clientX - grip - left(), middle = x + item.offsetWidth / 2;
-    const others = [...editor.children].filter(p => p !== item);
+    if (!dragging) {
+      if (Math.abs(event.clientX - start) < 5) return;
+      dragging = true;
+      arrange(true);
+      command.setAttribute('aria-pressed', wasArranging);
+      first = arrowIsFirst();
+      item.classList.add('held');
+    }
+    const x = event.clientX - grip - editor.getBoundingClientRect().left, middle = x + item.offsetWidth / 2;
+    const others = [...editor.children].filter(p => p !== item && !p.matches('.app-name'));
     const next = others.find(p => p === clock || middle < p.offsetLeft + p.offsetWidth / 2);
     if (next !== item.nextElementSibling && allowed(item, next)) reorder(() => editor.insertBefore(item, next), item);
-    const limit = editor.clientWidth - item.offsetWidth;
-    item.style.transform = `translateX(${Math.max(0, Math.min(x, limit)) - item.offsetLeft}px)`;
+    item.style.transform = `translateX(${Math.max(0, Math.min(x, editor.clientWidth - item.offsetWidth)) - item.offsetLeft}px)`;
   };
   const end = () => {
     item.removeEventListener('pointermove', move);
+    if (!dragging) return;
+    dragging = false;
     const from = item.style.transform;
     item.style.transform = '';
     item.classList.remove('held');
-    if (from && !still.matches) item.animate([{ transform: from }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
-    settle(item, arrowWasFirst);
+    if (!still.matches) item.animate([{ transform: from }, { transform: 'none' }], { duration: 160, easing: 'ease-out' });
+    settle(item, first);
+    if (!wasArranging) collapse = setTimeout(() => arrange(false), 350);
   };
   item.addEventListener('pointermove', move);
   item.addEventListener('lostpointercapture', end, { once: true });
 });
 editor.addEventListener('keydown', event => {
   const item = event.target.closest('.item'), left = event.key === 'ArrowLeft';
-  if (!item || !(left || event.key === 'ArrowRight')) return;
+  if (!item || borrowed) return;
+  if (item === arrow && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openShelf(!isDropped()); return; }
+  if (!left && event.key !== 'ArrowRight') return;
   event.preventDefault();
-  let next = left ? item.previousElementSibling : item.nextElementSibling?.nextElementSibling;
-  if (left ? !next : item.nextElementSibling === clock) return;
-  // The slot between the divider and a leftmost arrow hides, so step over it.
-  const arrow = editor.querySelector('.arrowhead');
-  if (item !== arrow && next === arrow && arrow.previousElementSibling === divider && !left) next = arrow.nextElementSibling;
-  if (item !== arrow && left && next === arrow && arrow.previousElementSibling === divider) next = divider;
-  if (!allowed(item, next)) return;
-  reorder(() => editor.insertBefore(item, next));
-  item.focus();
-  settle(item, false);
+  const pinned = command.getAttribute('aria-pressed') === 'true';
+  arrange(true);
+  command.setAttribute('aria-pressed', pinned);
+  let next = left ? item.previousElementSibling : item.nextElementSibling.nextElementSibling;
+  // The slot between the line and a leftmost arrow hides, so step over it.
+  if (item !== arrow && next === arrow && arrowIsFirst()) next = left ? divider : arrow.nextElementSibling;
+  if (next && !next.matches('.app-name') && (left || item.nextElementSibling !== clock) && allowed(item, next)) {
+    reorder(() => editor.insertBefore(item, next));
+    item.focus();
+    settle(item, false);
+  }
+  if (!pinned) collapse = setTimeout(() => { if (isHidden(document.activeElement)) arrow.focus(); arrange(false); }, 1500);
 });
+shelf.addEventListener('click', event => {
+  const item = event.target.closest('.item');
+  if (item) { event.stopPropagation(); use(item.dataset.id); }
+});
+document.addEventListener('click', event => {
+  finish();
+  if (isDropped() && !event.target.closest('.arrowhead')) openShelf(false);
+});
+command.addEventListener('click', () => arrange(command.getAttribute('aria-pressed') !== 'true'));
+let overBar = false;
+editor.addEventListener('pointerenter', () => { overBar = true; });
+editor.addEventListener('pointerleave', () => { overBar = false; });
+addEventListener('keydown', event => {
+  if (event.key === 'Meta' && overBar) arrange(true);
+  if (event.key === 'Escape') { finish(); openShelf(false); }
+});
+addEventListener('keyup', event => { if (event.key === 'Meta' && !dragging) arrange(false); });
+addEventListener('resize', () => { finish(); openShelf(false); });
 update();
-addEventListener('resize', update);
 </script>
 </body>
 </html>
