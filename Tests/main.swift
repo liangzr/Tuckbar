@@ -95,6 +95,14 @@ byHand.keepUnhideableShown()
 expect(byHand.shown, [mic, C, "input", "stats"], "dragging the indicator itself left of the arrow leaves it exactly there")
 expect(byHand.moves(from: ["w", A, "h1", "h2", D, mic, C, "input", "stats"]).count, 0, "without it being moved away again")
 
+// "h1" was just used and still stands next to the arrow when another icon is dragged.
+let using = ["w", A, "h2", D, "h1", C, "input", "stats"]
+expect(base.visiting(in: using), ["h1"], "an icon that was just used is only visiting the shown icons")
+expect(base.visiting(in: settled), [], "while icons in their usual place are not")
+let duringVisit = base.adopting(observed: ["w", A, "h2", D, C, "stats", "input"], dragged: "stats")
+expect(duringVisit.hidden, ["h1", "h2"], "rearranging others during the visit leaves it hidden")
+expect(duringVisit.shown, [C, "stats", "input"], "and still adopts the rearrangement")
+
 var indicator = base
 indicator.hidden.append("com.apple.controlcenter:AudioVideoModule")
 indicator.keepUnhideableShown()

@@ -55,7 +55,7 @@ Quitting Tuckbar puts every icon back.
 - **Hiding.** An invisible, very wide status item sits left of the visible icons and pushes everything beyond it off screen. If Tuckbar quits or crashes, that item disappears and the icons come back on their own.
 - **Moving.** Tuckbar sends the same Command-drag you would do by hand, addressed to the icon's window, so your pointer stays where it is.
 - **Order.** Your layout is saved. When macOS or an app shuffles the icons, Tuckbar moves the fewest icons needed to restore it, and waits while you are in full screen or have a menu open.
-- **Clicking a hidden icon.** The icon is brought next to the arrow, clicked, and tucked away again once its menu closes.
+- **Clicking a hidden icon.** The icon is brought next to the arrow, clicked, and tucked away again five seconds after its menu closes.
 
 ## Limits
 

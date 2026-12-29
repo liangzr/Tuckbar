@@ -25,6 +25,9 @@ final class Controller: NSObject {
     private var armTask: Task<Void, Never>?
     private var isArranging = false
     private var isInteracting = false
+    /// The menu of a used icon has closed, but the icon has not been tucked away yet.
+    private var isLingering = false
+    private static let lingerTime: TimeInterval = 5
     private var orderBeforeArranging: [String] = []
     private var draggedKey: String?
     private var failures = 0
@@ -290,6 +293,11 @@ final class Controller: NSObject {
     }
 
     private func beginArranging() {
+        if isLingering {
+            interaction?.cancel()
+            isLingering = false
+            isInteracting = false
+        }
         guard !isArranging, !isInteracting, !Mover.isMoving, !items.isEmpty, Self.isMenuBarVisible() else { return }
         isArranging = true
         draggedKey = nil
@@ -307,7 +315,8 @@ final class Controller: NSObject {
             if found.contains(where: { $0.key == ControlItem.chevron.key }) { items = found }
             // Without a drag, a different order is macOS shuffling icons, not a wish.
             if let draggedKey, movableOrder != orderBeforeArranging {
-                layout = layout.adopting(observed: movableOrder, dragged: draggedKey)
+                let visiting = layout.visiting(in: orderBeforeArranging).subtracting([draggedKey])
+                layout = layout.adopting(observed: movableOrder.filter { !visiting.contains($0) }, dragged: draggedKey)
                 Preferences.layout = layout
                 allowRetry()
                 onChange?()
@@ -429,7 +438,7 @@ final class Controller: NSObject {
     // MARK: Using a hidden icon
 
     /// Brings the icon next to the arrow, clicks it there so that its menu opens
-    /// in a sensible place, and tucks it away again once the user is done.
+    /// in a sensible place, and tucks it away again a little after the user is done.
     private func activate(_ item: MenuBarItem, button: CGMouseButton, flags: CGEventFlags) {
         closeBar()
         guard !isInteracting, let arrow = self.item(ControlItem.chevron.key) else { return }
@@ -438,11 +447,15 @@ final class Controller: NSObject {
         let flags = flags.intersection([.maskAlternate, .maskShift, .maskControl])
         interaction = Task {
             if await Mover.move(item.window, to: .leftOf(arrow.window)) {
+                // Keep our order current: the user may start rearranging while the icon lingers.
+                items.removeAll { $0.key == item.key }
+                items.insert(item, at: items.firstIndex { $0.key == arrow.key } ?? items.endIndex)
                 let before = Self.windowNumbers()
                 let pressed = button == .left ? await resolver.press(item) : false
                 if !pressed { await Mover.click(item.window, button: button, flags: flags) }
                 await waitUntilFinished(with: item, before: before)
             }
+            isLingering = false
             isInteracting = false
             scheduleCheck(after: 0)
         }
@@ -452,11 +465,10 @@ final class Controller: NSObject {
         Set(WindowServer.onScreenWindows().compactMap { ($0[kCGWindowNumber as String] as? NSNumber)?.uint32Value })
     }
 
-    /// Waits for the menu or popover that the click opened to go away.
+    /// Waits until the menu or popover that the click opened has been gone for a while.
+    /// Opening it again in the meantime starts the wait over.
     private func waitUntilFinished(with item: MenuBarItem, before: Set<CGWindowID>) async {
-        let clicked = Date()
-        var opened = false
-        var missing = 0
+        var lastUsed = Date()
         while !Task.isCancelled {
             try? await Task.sleep(for: .milliseconds(120))
             let frame = WindowServer.frame(of: item.window) ?? .zero
@@ -470,13 +482,9 @@ final class Controller: NSObject {
                 let isAttached = bounds.minY < frame.maxY + 40 && bounds.minX < frame.maxX + 20 && bounds.maxX > frame.minX - 20
                 return bounds.width > 20 && bounds.height > 20 && (layer > 0 || isAttached)
             }
-            if isOpen {
-                opened = true
-                missing = 0
-            } else {
-                missing += 1
-                if opened ? missing >= 2 : Date().timeIntervalSince(clicked) > 1.2 { return }
-            }
+            if isOpen { lastUsed = Date() }
+            isLingering = !isOpen
+            if Date().timeIntervalSince(lastUsed) > Self.lingerTime { return }
         }
     }
 

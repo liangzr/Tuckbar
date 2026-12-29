@@ -84,6 +84,12 @@ struct Layout: Codable, Equatable {
         self[section].insert(key, at: index)
     }
 
+    /// Hidden icons that are only out because they were just used.
+    func visiting(in observed: [String]) -> Set<String> {
+        guard let divider = observed.firstIndex(of: ControlItem.divider.key) else { return [] }
+        return Set(observed[divider...].filter { hidden.contains($0) || alwaysHidden.contains($0) })
+    }
+
     /// Reads sections off an observed left to right order after `dragged` was moved by hand.
     /// The divider is the border, and the arrow may stand anywhere among the shown icons.
     /// While it is the leftmost of them, an icon dropped just left of it is meant to be hidden.
